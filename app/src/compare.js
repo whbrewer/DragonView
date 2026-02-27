@@ -183,53 +183,47 @@ define(function(require) {
 
 
   d3.select("#frame").on('scroll', function(d) {
-    d3.select('#rows')[0][0].scrollTop = this.scrollTop;
-    d3.select('#columns')[0][0].scrollLeft = this.scrollLeft;
+    d3.select('#rows').node().scrollTop = this.scrollTop;
+    d3.select('#columns').node().scrollLeft = this.scrollLeft;
   });
 
-d3.csv('/data/alldata.csv').then(function(data) {
-  data.forEach(function(d) {
+d3.csv('/data/alldata.csv').then(function(rows) {
+  rows.forEach(function(d) {
     d.min = +d.min;
     d.avg = +d.avg;
     d.max = +d.max;
     d.nonzero = +d.nonzero;
     d.navg = +d.navg;
-  })
-  .get(function(error, rows) {
-    if (error) {
-      // TODO: better error message notification
-      console.err(error);
-    }
-    else {
-      d3.select('#size').text(rows.length);
-      if (rows.length == 0) {
-        // TODO: better message notification
-        console.log('empty dataset');
-        return;
-      }
-      data = rows;
-
-      d3.select('#select-values')
-        .on('change', selectValue)
-        .selectAll('option')
-        .data(measureFields)
-        .enter()
-          .append('option')
-
-        .attr('value', function(d) {return d;})
-        .text(function(d) { return d;});
-
-      // init selection and render
-      valueSelector = 'max';
-      d3.select('#select-values')
-        .property('value', valueSelector);
-
-      d3.select('#cmap_field').text(valueSelector);
-      setupFields();
-      spec = specs[0];
-      filter();
-    }
   });
+  d3.select('#size').text(rows.length);
+  if (rows.length == 0) {
+    console.log('empty dataset');
+    return;
+  }
+  data = rows;
+
+  d3.select('#select-values')
+    .on('change', selectValue)
+    .selectAll('option')
+    .data(measureFields)
+    .enter()
+      .append('option')
+
+    .attr('value', function(d) {return d;})
+    .text(function(d) { return d;});
+
+  // init selection and render
+  valueSelector = 'max';
+  d3.select('#select-values')
+    .property('value', valueSelector);
+
+  d3.select('#cmap_field').text(valueSelector);
+  setupFields();
+  spec = specs[0];
+  filter();
+}).catch(function(error) {
+  console.error(error);
+});
 
   function setupFields() {
     collectValues(data);

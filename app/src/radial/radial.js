@@ -42,17 +42,29 @@ define(function(require) {
     var data, groups, connectors, connections;
     var d3groups, d3connectors, d3connections;
 
-    var group_arc = d3.svg.arc()
+    var group_arc = d3.arc()
       .innerRadius(opt.innerRadius)
-      .outerRadius(opt.outerRadius)
-      .cornerRadius(0);
+      .outerRadius(opt.outerRadius);
 
-    var bundle = d3.layout.bundle();
+    function bundleLinks(links) {
+      return links.map(function(link) {
+        var s = link.source, t = link.target;
+        if (!s || !t) return [];
+        var sPath = [], tPath = [];
+        var a = s, b = t;
+        while (a !== b) {
+          if (!a.parent && !b.parent) break;
+          if (!b.parent || (a.parent && a.r > b.r)) { sPath.push(a); a = a.parent; }
+          else { tPath.push(b); b = b.parent; }
+        }
+        sPath.push(a);
+        return sPath.concat(tPath.reverse());
+      });
+    }
 
-    var connectionPath = d3.svg.line.radial()
-      .interpolate("bundle")
-      .tension(.4)
-      .radius(function(d) { return d.r; })
+    var connectionPath = d3.lineRadial()
+      .curve(d3.curveBundle.beta(.4))
+      .r(function(d) { return d.r; })
       .angle(function(d) { return d.angle; });
 
     function find(key) {
@@ -76,7 +88,7 @@ define(function(require) {
 
       renderRouters(routers);
       renderLinks();
-      dispatch.active(routers);
+      dispatch.call('active', this, routers);
     }
 
     function xor(a,b) {
@@ -176,7 +188,7 @@ define(function(require) {
 
     function renderBlues() {
       var t =  performance.now();
-      var blue = bundle(blueLinks);
+      var blue = bundleLinks(blueLinks);
       var i=-1, n=blueLinks.length, b, bl;
       while (++i < n) {
         b = blue[i];
@@ -263,7 +275,7 @@ define(function(require) {
       });
 
       var size = layout_gb.size();
-      var arc = d3.svg.arc()
+      var arc = d3.arc()
         .innerRadius(size[1]+4)
         .outerRadius(size[1]+5);
 
@@ -352,7 +364,7 @@ define(function(require) {
         }
       }
 
-      var band_arc = d3.svg.arc()
+      var band_arc = d3.arc()
         .innerRadius(opt.outerRadius+2)
         .outerRadius(opt.outerRadius+7);
 
@@ -371,10 +383,9 @@ define(function(require) {
 
 
     function render() {
-      group_arc = d3.svg.arc()
+      group_arc = d3.arc()
         .innerRadius(opt.innerRadius)
-        .outerRadius(opt.outerRadius)
-        .cornerRadius(0);
+        .outerRadius(opt.outerRadius);
 
       // Groups
       d3groups = svg.select('.groups').selectAll('.group')
@@ -453,7 +464,7 @@ define(function(require) {
           .on('mouseout', function(d) { highlight_router(this, d,  false); })
           .each(function(d) { d.node = this;});
       } else {
-        var routerArc = d3.svg.arc();
+        var routerArc = d3.arc();
         g.append('path')
           .classed('nodes', true)
           .attr('d', routerArc)

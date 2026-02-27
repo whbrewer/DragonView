@@ -6,6 +6,7 @@ define(function(require) {
   'use strict';
 
 
+  var d3 = require('d3');
   var radio = require('radio');
   var compare = require('./compare');
   var Run = require('./run');
@@ -29,7 +30,7 @@ define(function(require) {
     }
     if (!tab.window || tab.window.closed) {
       tab.window = window.open('run.html', selection.key);
-      d3.select(tab.window).on('load', function() { tab.run.init(selection, tab.window); });
+      tab.window.addEventListener('load', function() { tab.run.init(selection, tab.window); });
     } else {
       tab.window.focus();
     }
@@ -43,10 +44,3 @@ define(function(require) {
   }
 });
 
-//function loadTemplate(tid, eid) {
-//  var t = importDoc.querySelector(tid);
-//  var clone = document.importNode(t.content, true);
-//  var d = document.getElementsByTagName(eid);
-//  d[0].appendChild(clone);
-//}
-//loadTemplate('#compare-template', name);

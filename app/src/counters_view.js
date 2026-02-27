@@ -51,9 +51,9 @@ define(function(require) {
         router_color = router_mapping[router_mapping_idx];
 
 
-    var blue_cmap = d3.scale.linear().domain([0, 1]).range(['white', 'blue']);
-    var green_cmap = d3.scale.linear().domain([0, 1]).range(['white', 'green']);
-    var black_cmap = d3.scale.linear().domain([0, 1]).range(['white', 'black']);
+    var blue_cmap = d3.scaleLinear().domain([0, 1]).range(['white', 'blue']);
+    var green_cmap = d3.scaleLinear().domain([0, 1]).range(['white', 'green']);
+    var black_cmap = d3.scaleLinear().domain([0, 1]).range(['white', 'black']);
     var router_green_cmap = green_cmap;
     var router_black_cmap = black_cmap;
     var router_blue_cmap = blue_cmap;

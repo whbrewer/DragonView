@@ -16,5 +16,5 @@ class MyHandler(SimpleHTTPRequestHandler):
         return SimpleHTTPRequestHandler.do_GET(self)
 
 httpd = HTTPServer(("", PORT), MyHandler)
-print(f"Serving at port {PORT}\nData Directory: {DATA_DIR}")
+print(f"Serving at http://127.0.0.1:{PORT}\nData Directory: {DATA_DIR}")
 httpd.serve_forever()

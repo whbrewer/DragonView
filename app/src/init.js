@@ -14,7 +14,6 @@ require.config({
     backbone: '../lib/backbone/backbone',
     radio: '../lib/backbone.radio/build/backbone.radio',
     d3: '../lib/d3/d3',
-    d3_queue: '../lib/jquery/src/queue',
     resize: '../lib-code/jquery-element-onresize'
   }
 });

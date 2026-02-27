@@ -181,7 +181,7 @@ define(function(require) {
     };
 
     closeup.size = function() {
-      if (div) return [div[0][0].clientWidth, div[0][0].clientHeight];
+      if (div) return [div.node().clientWidth, div.node().clientHeight];
       return [WIDTH + 30 + CANVAS_WIDTH, HEIGHT + CANVAS_HEIGHT];
     };
 
@@ -223,7 +223,7 @@ define(function(require) {
         .attr('class', 'canvas')
         .attr('width', CANVAS_WIDTH)
         .attr('height', CANVAS_HEIGHT)
-        [0][0];
+        .node();
     }
   }
 

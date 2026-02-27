@@ -5,7 +5,6 @@ define(function(require) {
 
   var model = require('model');
   var d3 = require('d3');
-  var queue = require('d3_queue');
   var Radio = require('radio');
   var config = require('config');
 
@@ -69,20 +68,18 @@ define(function(require) {
 
   function loadRun(channel, name) {
     var info = runsInfo.get(name);
-    queue()
-      .defer(d3.csv, info.jobs)
-      .defer(d3.text, info.counters)
-      .await(function (error, placement, counters) {
-        if (error) {
-          console.log("Error loading data", error);
-        }
-        else {
-          var run = new Run(name);
-          run.commFile = info.comm;
-          loadPlacement(placement, run);
-          loadCounters(counters, run);
-          Backbone.Radio.channel(channel).trigger('data.run', run);
-        }
+    Promise.all([d3.csv(info.jobs), d3.text(info.counters)])
+      .then(function(results) {
+        var placement = results[0];
+        var counters = results[1];
+        var run = new Run(name);
+        run.commFile = info.comm;
+        loadPlacement(placement, run);
+        loadCounters(counters, run);
+        Radio.channel(channel).trigger('data.run', run);
+      })
+      .catch(function(error) {
+        console.log("Error loading data", error);
       });
   }
 
@@ -151,7 +148,7 @@ define(function(require) {
     var i, n, idx, base;
     var values, sg, sr, sc, dg, dr, dc, color, j, nc, id, link;
 
-    var rows = d3.csv.parseRows(data);
+    var rows = d3.csvParseRows(data);
     run.countersNames = rows[0].slice(7);
     run.counters = [];
     n = rows.length;
@@ -204,14 +201,14 @@ define(function(require) {
   var service = {};
 
   service.loadCatalog = function (channel, file) {
-    d3.csv(file, function(list) {
+    d3.csv(file).then(function(list) {
       list.forEach(function(item) {
         item.counters = '/data/'+item.counters;
         item.jobs = '/data/'+item.jobs;
         item.comm = item.comm && '/data/'+item.comm;
       });
-      runsInfo = d3.map(list,  function(d) { return d.name;});
-      Backbone.Radio.channel(channel).trigger('data.runsList', list);
+      runsInfo = d3.map(list, function(d) { return d.name;});
+      Radio.channel(channel).trigger('data.runsList', list);
     });
     return this;
   };
@@ -230,7 +227,7 @@ define(function(require) {
       };
     });
     runsInfo = d3.map(list,  function(d) { return d.name;});
-    Backbone.Radio.channel(channel).trigger('data.runsList', list);
+    Radio.channel(channel).trigger('data.runsList', list);
   };
 
   service.load = function (channel, name) {
@@ -238,7 +235,7 @@ define(function(require) {
     if (!run) {
       loadRun(channel, name);
     } else {
-      Backbone.Radio.channel(channel).trigger('data.run', run);
+      Radio.channel(channel).trigger('data.run', run);
     }
     return this;
   };
